@@ -1,0 +1,25 @@
+name: SGS API Automation Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Newman
+        run: npm install -g newman
+
+      - name: Run SGS API Tests
+        run: |
+          newman run collections/SGS-Postman-Collection.json \
+            -e environments/SGS-DEV.postman_environment.json
