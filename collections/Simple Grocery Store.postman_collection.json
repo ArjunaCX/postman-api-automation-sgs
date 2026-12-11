@@ -1,0 +1,1920 @@
+{
+  "info": {
+    "_postman_id": "f01b07b3-b02a-4ab5-95c8-e2b2440d6b7f",
+    "name": "Simple Grocery Store",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30311688",
+    "_collection_link": "https://go.postman.co/collection/30311688-f01b07b3-b02a-4ab5-95c8-e2b2440d6b7f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response status is UP\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.status).to.eql(\"UP\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "status"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response time is less than 2000ms\", () => {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\npm.test(\"Response is an array\", () => {\r\n    pm.expect(products).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Product list is not empty\", () => {\r\n    pm.expect(products.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.test(\"All product IDs are unique\", () => {\r\n    const ids = products.map(p => p.id);\r\n    pm.expect(ids.length).to.eql(new Set(ids).size);\r\n});\r\n\r\npm.test(\"All products have required fields and valid data\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product).to.have.property(\"id\");\r\n        pm.expect(product).to.have.property(\"category\");\r\n        pm.expect(product).to.have.property(\"name\");\r\n        pm.expect(product).to.have.property(\"inStock\");\r\n\r\n        pm.expect(product.id).to.be.a(\"number\");\r\n        pm.expect(product.category).to.be.a(\"string\").and.not.empty;\r\n        pm.expect(product.name).to.be.a(\"string\").and.not.empty;\r\n        pm.expect(product.inStock).to.be.a(\"boolean\");\r\n    });\r\n});\r\n\r\npm.test(\"At least one product is in stock\", () => {\r\n    const inStockProducts = products.filter(p => p.inStock);\r\n    pm.expect(inStockProducts.length).to.be.greaterThan(0);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Products(Invalid Parameters)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response time is less than 2000ms\", () => {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?category=cricket",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "cricket"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get products by Category coffee",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an array\", () => {\r\n    pm.expect(products).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Products returned\", () => {\r\n    pm.expect(products.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.test(\"All products are coffee products\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.category).to.equal(\"coffee\");\r\n    });\r\n});\r\n\r\npm.test(\"All products have valid structure\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.id).to.be.a(\"number\");\r\n        pm.expect(product.category).to.be.a(\"string\").and.not.empty;\r\n        pm.expect(product.name).to.be.a(\"string\").and.not.empty;\r\n        pm.expect(product.inStock).to.be.a(\"boolean\");\r\n    });\r\n});\r\n\r\npm.test(\"Product IDs are unique\", () => {\r\n    const ids = products.map(p => p.id);\r\n    pm.expect(ids.length).to.equal(new Set(ids).size);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?category=coffee",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "coffee"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get products by availability(in stock)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an array\", () => {\r\n    pm.expect(products).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Response contains products\", () => {\r\n    pm.expect(products.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.test(\"All returned products are in stock\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.inStock).to.be.true;\r\n    });\r\n});\r\n\r\npm.test(\"All products have required fields\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product).to.have.property(\"id\");\r\n        pm.expect(product).to.have.property(\"category\");\r\n        pm.expect(product).to.have.property(\"name\");\r\n        pm.expect(product).to.have.property(\"inStock\");\r\n    });\r\n});\r\n\r\npm.test(\"Fields have correct data types\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.id).to.be.a(\"number\");\r\n        pm.expect(product.category).to.be.a(\"string\");\r\n        pm.expect(product.name).to.be.a(\"string\");\r\n        pm.expect(product.inStock).to.be.a(\"boolean\");\r\n    });\r\n});\r\n\r\npm.test(\"Product IDs are unique\", () => {\r\n    const ids = products.map(p => p.id);\r\n    pm.expect(ids.length).to.eql(new Set(ids).size);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?available=true",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "available",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get products by availability(out stock)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an array\", () => {\r\n    pm.expect(products).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Response contains products\", () => {\r\n    pm.expect(products.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.test(\"All products are out of stock\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.inStock).to.equal(false);\r\n    });\r\n});\r\n\r\npm.test(\"Required fields exist\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product).to.have.property(\"id\");\r\n        pm.expect(product).to.have.property(\"category\");\r\n        pm.expect(product).to.have.property(\"name\");\r\n        pm.expect(product).to.have.property(\"inStock\");\r\n    });\r\n});\r\n\r\npm.test(\"Fields have correct data types\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.id).to.be.a(\"number\");\r\n        pm.expect(product.category).to.be.a(\"string\");\r\n        pm.expect(product.name).to.be.a(\"string\");\r\n        pm.expect(product.inStock).to.be.a(\"boolean\");\r\n    });\r\n});\r\n\r\npm.test(\"Product IDs are unique\", () => {\r\n    const ids = products.map(p => p.id);\r\n    pm.expect(ids.length).to.equal(new Set(ids).size);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?available=false",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "available",
+              "value": "false"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get products by all filters(category, results, available)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const products = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an array\", () => {\r\n    pm.expect(products).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Exactly one product is returned\", () => {\r\n    pm.expect(products.length).to.equal(1);\r\n});\r\n\r\npm.test(\"Returned product is in stock\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.inStock).to.be.true;\r\n    });\r\n});\r\n\r\npm.test(\"Returned product belongs to fresh-produce category\", () => {\r\n    products.forEach(product => {\r\n        pm.expect(product.category).to.equal(\"fresh-produce\");\r\n    });\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?available=true&category=fresh-produce&results=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "available",
+              "value": "true"
+            },
+            {
+              "key": "category",
+              "value": "fresh-produce"
+            },
+            {
+              "key": "results",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const product = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an object\", () => {\r\n    pm.expect(product).to.be.an(\"object\");\r\n});\r\n\r\npm.test(\"All required fields exist\", () => {\r\n    pm.expect(product).to.have.property(\"id\");\r\n    pm.expect(product).to.have.property(\"category\");\r\n    pm.expect(product).to.have.property(\"name\");\r\n    pm.expect(product).to.have.property(\"manufacturer\");\r\n    pm.expect(product).to.have.property(\"price\");\r\n    pm.expect(product).to.have.property(\"current-stock\");\r\n    pm.expect(product).to.have.property(\"inStock\");\r\n});\r\n\r\npm.test(\"Fields have correct data types\", () => {\r\n    pm.expect(product.id).to.be.a(\"number\");\r\n    pm.expect(product.category).to.be.a(\"string\");\r\n    pm.expect(product.name).to.be.a(\"string\");\r\n    pm.expect(product.manufacturer).to.be.a(\"string\");\r\n    pm.expect(product.price).to.be.a(\"number\");\r\n    pm.expect(product[\"current-stock\"]).to.be.a(\"number\");\r\n    pm.expect(product.inStock).to.be.a(\"boolean\");\r\n});\r\n\r\npm.test(\"Returned product ID is correct\", () => {\r\n    pm.expect(product.id).to.equal(1225);\r\n});\r\n\r\npm.test(\"String fields are populated\", () => {\r\n    pm.expect(product.category).to.not.be.empty;\r\n    pm.expect(product.name).to.not.be.empty;\r\n    pm.expect(product.manufacturer).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Price is greater than 0\", () => {\r\n    pm.expect(product.price).to.be.above(0);\r\n});\r\n\r\npm.test(\"Stock is not negative\", () => {\r\n    pm.expect(product[\"current-stock\"]).to.be.at.least(0);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/:productId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            ":productId"
+          ],
+          "variable": [
+            {
+              "key": "productId",
+              "value": "1225"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a Product(Invalid ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response contains error property\", () => {\r\n    pm.expect(response).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"Error message is a non-empty string\", () => {\r\n    pm.expect(response.error).to.be.a(\"string\");\r\n    pm.expect(response.error).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Error message indicates product was not found\", () => {\r\n    pm.expect(response.error).to.include(\"No product with id\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/:productId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            ":productId"
+          ],
+          "variable": [
+            {
+              "key": "productId",
+              "value": "1285"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a new Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 201\", () => {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response contains created flag and cartId\", () => {\r\n    pm.expect(response).to.have.property(\"created\");\r\n    pm.expect(response).to.have.property(\"cartId\");\r\n});\r\n\r\npm.test(\"Cart was created successfully\", () => {\r\n    pm.expect(response.created).to.be.true;\r\n});\r\n\r\npm.test(\"Cart ID is populated\", () => {\r\n    pm.expect(response.cartId).to.be.a(\"string\");\r\n    pm.expect(response.cartId).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Cart ID has valid format\", () => {\r\n    pm.expect(response.cartId.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.collectionVariables.set(\"cartId\", response.cartId);\r\n\r\npm.test(\"Cart ID saved successfully\", () => {\r\n    pm.expect(pm.collectionVariables.get(\"cartId\"))\r\n        .to.equal(response.cartId);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get an empty Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response contains required fields\", () => {\r\n    pm.expect(response).to.have.property(\"items\");\r\n    pm.expect(response).to.have.property(\"created\");\r\n});\r\n\r\npm.test(\"Items is an array\", () => {\r\n    pm.expect(response.items).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"New cart is empty\", () => {\r\n    pm.expect(response.items.length).to.equal(0);\r\n});\r\n\r\npm.test(\"Created field contains a valid timestamp\", () => {\r\n    pm.expect(response.created).to.be.a(\"string\");\r\n    pm.expect(Date.parse(response.created)).to.not.be.NaN;\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get an Invalid Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response contains error field\", () => {\r\n    pm.expect(response).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"Error message is a string\", () => {\r\n    pm.expect(response.error).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"Error message is not empty\", () => {\r\n    pm.expect(response.error).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Error message indicates cart was not found\", () => {\r\n    pm.expect(response.error).to.include(\"No cart with id\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "Mqw_XIB8-xzPnMBd0OLKO"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add an Item to Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 201\", () => {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Item added successfully\", () => {\r\n    pm.expect(response.created).to.be.true;\r\n});\r\n\r\npm.test(\"itemId returned\", () => {\r\n    pm.expect(response).to.have.property(\"itemId\");\r\n    pm.expect(response.itemId).to.be.a(\"number\");\r\n    pm.expect(response.itemId).to.be.greaterThan(0);\r\n});\r\n\r\n// Save for future requests\r\npm.collectionVariables.set(\"itemId\", response.itemId);\r\npm.collectionVariables.set(\"productId\", 1710);\r\npm.collectionVariables.set(\"quantity\", 5);\r\n\r\npm.test(\"itemId saved successfully\", () => {\r\n    pm.expect(\r\n        Number(pm.collectionVariables.get(\"itemId\"))\r\n    ).to.equal(response.itemId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 1710,\r\n   \"quantity\":5\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add an Item to Cart (to be removed from cart)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 201\", () => {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Item added successfully\", () => {\r\n    pm.expect(response.created).to.be.true;\r\n});\r\n\r\npm.test(\"itemId returned\", () => {\r\n    pm.expect(response).to.have.property(\"itemId\");\r\n    pm.expect(response.itemId).to.be.a(\"number\");\r\n    pm.expect(response.itemId).to.be.greaterThan(0);\r\n});\r\n\r\n// Save for future requests\r\npm.collectionVariables.set(\"itemId_to_delete\", response.itemId);\r\npm.collectionVariables.set(\"productId_to_delete\", 3486);\r\npm.collectionVariables.set(\"quantity_to_delete\", 5);\r\n\r\npm.test(\"itemId saved successfully\", () => {\r\n    pm.expect(\r\n        Number(pm.collectionVariables.get(\"itemId_to_delete\"))\r\n    ).to.equal(response.itemId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 3486,\r\n   \"quantity\":2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add an outofstock Item to Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response contains error field\", () => {\r\n    pm.expect(response).to.have.property(\"error\");\r\n});\r\n\r\npm.test(\"Error message is populated\", () => {\r\n    pm.expect(response.error).to.be.a(\"string\");\r\n    pm.expect(response.error).to.not.be.empty;\r\n});\r\n\r\npm.test(\"Correct out of stock error returned\", () => {\r\n    pm.expect(response.error)\r\n        .to.include(\"not in stock\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 5851,\r\n   \"quantity\":5\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modify an Item in the Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\npm.test(\"Response body is empty\", () => {\r\n    pm.expect(pm.response.text()).to.equal(\"\");\r\n});\r\n\r\npm.test(\"Response time is less than 2000ms\", () => {\r\n    pm.expect(pm.response.responseTime).to.be.below(2000);\r\n});\r\n\r\n\r\nconst requestBody = JSON.parse(pm.request.body.raw);\r\npm.collectionVariables.set(\"quantity\", requestBody.quantity);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"quantity\":2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modify an Item in the Cart(Invalid quantity)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"quantity\":0\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modify an Item in the Cart(invalid Item ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"quantity\":2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "5256"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a cart with Items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const cart = pm.response.json();\r\n\r\nconst productId = Number(pm.collectionVariables.get(\"productId\"));\r\nconst quantity = Number(pm.collectionVariables.get(\"quantity\"));\r\n\r\nconst item = cart.items.find(\r\n    i => i.productId === productId\r\n);\r\n\r\npm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response contains items array\", () => {\r\n    pm.expect(cart).to.have.property(\"items\");\r\n    pm.expect(cart.items).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Cart contains at least one item\", () => {\r\n    pm.expect(cart.items.length).to.be.greaterThan(0);\r\n});\r\n\r\npm.test(\"Response contains created date\", () => {\r\n    pm.expect(cart).to.have.property(\"created\");\r\n    pm.expect(cart.created).to.be.a(\"string\");\r\n});\r\n\r\npm.test(\"Created date is valid\", () => {\r\n    pm.expect(Date.parse(cart.created)).to.not.be.NaN;\r\n});\r\n\r\npm.test(\"Product exists in cart\", () => {\r\n    pm.expect(item).to.not.be.undefined;\r\n});\r\n\r\npm.test(\"Item contains required fields\", () => {\r\n    pm.expect(item).to.have.property(\"id\");\r\n    pm.expect(item).to.have.property(\"productId\");\r\n    pm.expect(item).to.have.property(\"quantity\");\r\n});\r\n\r\npm.test(\"Item fields have correct data types\", () => {\r\n    pm.expect(item.id).to.be.a(\"number\");\r\n    pm.expect(item.productId).to.be.a(\"number\");\r\n    pm.expect(item.quantity).to.be.a(\"number\");\r\n});\r\n\r\npm.test(\"Product ID is correct\", () => {\r\n    pm.expect(item.productId).to.equal(productId);\r\n});\r\n\r\npm.test(\"Quantity updated successfully\", () => {\r\n    pm.expect(item.quantity).to.equal(quantity);\r\n});\r\n\r\npm.test(\"Quantity is greater than zero\", () => {\r\n    pm.expect(item.quantity).to.be.greaterThan(0);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Replace an Item in the Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"productId\", 2177);\r\npm.collectionVariables.set(\"quantity\", 2);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 2177,\r\n   \"quantity\":2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Replace an Item in the Cart(OutofStock Quantity)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 2177,\r\n   \"quantity\":20\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Replace an Item in the Cart(Cart is not found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 2177,\r\n   \"quantity\":20\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "252"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an Item in the Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});\r\n\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId_to_delete}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an Item in the Cart(ItemAlreadyDeleted)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"productId\": 2177,\r\n   \"quantity\":20\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "{{cartId}}"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId_to_delete}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a new Order(without bearer token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Status code is 401\", () => {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"cartId\": \"{{cartId}}\",\r\n    \"customerName\": \"Shane Warne\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register a new API Client(Already registered email address)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\nconst response = pm.response.json();\r\n\r\npm.test(\"Status code is 409\", () => {\r\n    pm.response.to.have.status(409);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"clientName\": \"Shane Warne\",\r\n   \"clientEmail\": \"shane@cricketAustraliaabc.com\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api-clients",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api-clients"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register a new API Client(new email)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 201\", () => {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response contains accessToken\", () => {\r\n    pm.expect(response).to.have.property(\"accessToken\");\r\n});\r\n\r\npm.test(\"accessToken is a non-empty string\", () => {\r\n    pm.expect(response.accessToken).to.be.a(\"string\");\r\n    pm.expect(response.accessToken).to.not.be.empty;\r\n});\r\n\r\npm.test(\"accessToken length is valid\", () => {\r\n    pm.expect(response.accessToken.length).to.be.greaterThan(20);\r\n});\r\n\r\n// Save token for later requests\r\npm.collectionVariables.set(\r\n    \"accessToken\",\r\n    response.accessToken\r\n);\r\n\r\npm.test(\"accessToken saved successfully\", () => {\r\n    pm.expect(\r\n        pm.collectionVariables.get(\"accessToken\")\r\n    ).to.equal(response.accessToken);\r\n});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const randomEmail =\r\n    `shane${Date.now()}@cricketaustralia.com`;\r\n\r\npm.collectionVariables.set(\"clientEmail\", randomEmail);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n   \"clientName\": \"Shane Warne\",\r\n   \"clientEmail\": \"{{clientEmail}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api-clients",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api-clients"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a new Order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Status code is 201\", () => {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Order created successfully\", () => {\r\n    pm.expect(response.created).to.be.true;\r\n});\r\n\r\npm.test(\"Response contains orderId\", () => {\r\n    pm.expect(response).to.have.property(\"orderId\");\r\n});\r\n\r\npm.test(\"orderId is a non-empty string\", () => {\r\n    pm.expect(response.orderId).to.be.a(\"string\");\r\n    pm.expect(response.orderId).to.not.be.empty;\r\n});\r\n\r\npm.test(\"orderId has valid format\", () => {\r\n    pm.expect(response.orderId.length).to.be.greaterThan(5);\r\n});\r\n\r\n// Save for future requests\r\npm.collectionVariables.set(\"orderId\", response.orderId);\r\n\r\npm.test(\"orderId saved successfully\", () => {\r\n    pm.expect(\r\n        pm.collectionVariables.get(\"orderId\")\r\n    ).to.equal(response.orderId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"cartId\": \"{{cartId}}\",\r\n    \"customerName\": \"Shane Warne\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a new Order(without bearer token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", () => {\r\n    pm.response.to.have.status(401);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"cartId\": \"{{cartId}}\",\r\n    \"customerName\": \"Shane Warne\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a new Order(Invalid Cart Id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"cartId\": \"{{cartId}}\",\r\n    \"customerName\": \"Shane Warne\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get all Orders(with bearer token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get all Orders(without bearer token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", () => {\r\n    pm.response.to.have.status(401);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a Single order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {\r\n    pm.response.to.have.status(200);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a Single order(without bearer token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", () => {\r\n    pm.response.to.have.status(401);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get a Single order(No Valid Order Id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "OHMVY-yvL0jPzcG_CUT5PO"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update an order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n \"customerName\": \"Ian Healy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update an order(unAuthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", () => {\r\n    pm.response.to.have.status(401);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n \"customerName\": \"Ian Healy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Defect-Update an order(invalid Order ID)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n \"customerName\": \"Ian Healy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "OHMVY-yvL0jPzcG_C^&%R"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Defect - Update an order(invalid customer name)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {\r\n    pm.response.to.have.status(400);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n \"customerName\": 124352\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update an order(valid customer name)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n \"customerName\": \"Graham Bell\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", () => {\r\n    pm.response.to.have.status(204);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/orders/:orderId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "orders",
+            ":orderId"
+          ],
+          "variable": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an order (invalid Cart Id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {\r\n    pm.response.to.have.status(404);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/carts/:cartId/items/:itemId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            ":cartId",
+            "items",
+            ":itemId"
+          ],
+          "variable": [
+            {
+              "key": "cartId",
+              "value": "UAZ1dMdXDGNCQPvRSgRG6"
+            },
+            {
+              "key": "itemId",
+              "value": "{{itemId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "cartId",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "quantity",
+      "value": ""
+    },
+    {
+      "key": "expectedQuantity",
+      "value": ""
+    },
+    {
+      "key": "itemId_to_delete",
+      "value": ""
+    },
+    {
+      "key": "productId_to_delete",
+      "value": ""
+    },
+    {
+      "key": "quantity_to_delete",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "clientEmail",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ]
+}
