@@ -22,4 +22,4 @@ jobs:
       - name: Run SGS API Tests
         run: |
           newman run collections/SGS-Postman-Collection.json \
-            -e environments/SGS-DEV.postman_environment.json
+            -e environments/QA.postman_environment.json
